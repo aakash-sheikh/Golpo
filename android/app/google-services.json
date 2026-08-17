@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "241870605593",
+    "project_id": "golpo-76f37",
+    "storage_bucket": "golpo-76f37.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:241870605593:android:8737addaa39ad664ad8988",
+        "android_client_info": {
+          "package_name": "com.example.golpo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDk4RxMII-615p0WhBW27GNZZhqt-DKll4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
