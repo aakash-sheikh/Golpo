@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import 'package:golpo/firebase_options.dart';
 import 'package:golpo/state_management/auth_provider.dart';
 import 'package:golpo/state_management/user_provider.dart';
+import 'package:golpo/state_management/chat_provider.dart';
+import 'package:golpo/state_management/message_provider.dart';
+import 'package:golpo/screens/register_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +25,8 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (context) => AuthProvider()),
         ChangeNotifierProvider(create: (context) => UserProvider()),
+        ChangeNotifierProvider(create: (context) => ChatProvider()),
+        ChangeNotifierProvider(create: (context) => MessageProvider()),
       ],
       child: MaterialApp(
         title: 'GOLPO',
@@ -30,14 +35,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: const Scaffold(
-          body: Center(
-            child: Text(
-              "GOLPO",
-              style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ),
+        home: const RegisterScreen(),
       ),
     );
   }
