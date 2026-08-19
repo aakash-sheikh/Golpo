@@ -49,7 +49,7 @@ class ChatProvider with ChangeNotifier {
   Future<void> updateLastMessage(String chatRoomId, String message) async {
     await chatsCollection.doc(chatRoomId).update({
       "lastMessage": message,
-      "lastMessageAt": DateTime.now().toIso8601String(),
+      "lastMessageAt": Timestamp.fromDate(DateTime.now()),
     });
   }
 }

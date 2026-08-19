@@ -36,7 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (context) => HomeShell()),
       );
-    }  else {
+    } else {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(authProvider.errorMessage ?? "Login failed")),
@@ -75,14 +75,11 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    "GOLPO",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 48.00,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 2.00,
-                    ),
+                  Image.asset(
+                    'assets/images/golpo_logo.png',
+                    width: 110,
+                    height: 110,
+                    fit: BoxFit.contain,
                   ),
 
                   SizedBox(height: 5.00),

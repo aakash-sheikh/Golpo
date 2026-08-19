@@ -78,14 +78,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    "GOLPO",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 48.00,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 2.00,
-                    ),
+                  Image.asset(
+                    'assets/images/golpo_logo.png',
+                    width: 110,
+                    height: 110,
+                    fit: BoxFit.contain,
                   ),
 
                   SizedBox(height: 5.00),

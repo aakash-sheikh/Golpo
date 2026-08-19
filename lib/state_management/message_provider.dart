@@ -4,7 +4,9 @@ import 'package:golpo/models/message_model.dart';
 import 'package:golpo/state_management/chat_provider.dart';
 
 class MessageProvider with ChangeNotifier {
-  final ChatProvider chatProvider = ChatProvider();
+  ChatProvider chatProvider;
+
+  MessageProvider({required this.chatProvider});
 
   CollectionReference messagesCollection(String chatRoomId) {
     return FirebaseFirestore.instance

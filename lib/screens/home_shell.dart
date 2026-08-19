@@ -1,4 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'package:golpo/screens/users_tab.dart';
+import 'package:golpo/screens/chats_tab.dart';
+import 'package:golpo/screens/profile_tab.dart';
+import 'package:golpo/state_management/auth_provider.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -12,33 +18,74 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    final authProvider = Provider.of<AuthProvider>(context);
+    final user = authProvider.currentUser;
+
     final List<Widget> tabs = [
-      Center(child: Text("Users tab - coming Day 5")),
-      Center(child: Text("Chats tab - coming Day 5")),
-      Center(child: Text("Profile tab - coming Day 5")),
+      const UsersTab(),
+      const ChatsTab(),
+      const ProfileTab(),
+    ];
+
+    final List<String> titles = [
+      "Users",
+      "Chats",
+      "Profile",
     ];
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: const Color(0xFF7B2FF7),
+        elevation: 0,
+
+        leading: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Image.asset(
+            'assets/images/golpo_logo.png',
+            fit: BoxFit.contain,
+          ),
+        ),
+
         title: Text(
-          "GOLPO",
-          style: TextStyle(
+          titles[currentIndex] == "Users"
+              ? "GOLPO"
+              : titles[currentIndex],
+          style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: Color(0xFF7B2FF7),
+
+        actions: [
+          if (user != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 16.0),
+              child: Center(
+                child: Text(
+                  user.name,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
+
       body: tabs[currentIndex],
+
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: currentIndex,
-        selectedItemColor: Color(0xFF7B2FF7),
+        selectedItemColor: const Color(0xFF7B2FF7),
+
         onTap: (index) {
           setState(() {
             currentIndex = index;
           });
         },
-        items: [
+
+        items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.people),
             label: "Users",

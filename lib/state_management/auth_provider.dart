@@ -1,22 +1,55 @@
-import 'dart:convert';
-import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:crypto/crypto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 import 'package:golpo/models/user_model.dart';
 
-class AuthProvider with ChangeNotifier {
+class AuthProvider extends ChangeNotifier {
+  static const String _kUserIdKey = 'golpo_user_id';
+
+  final CollectionReference usersRef =
+      FirebaseFirestore.instance.collection('users');
+
   UserModel? currentUser;
   bool isLoading = false;
   String? errorMessage;
 
-  final CollectionReference usersCollection =
-      FirebaseFirestore.instance.collection('users');
-
   String hashPassword(String password) {
     final bytes = utf8.encode(password);
-    final digest = sha256.convert(bytes);
-    return digest.toString();
+    return sha256.convert(bytes).toString();
+  }
+
+  Future<void> _persistSession(String userId) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kUserIdKey, userId);
+  }
+
+  Future<void> _clearSession() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_kUserIdKey);
+  }
+
+  Future<bool> tryAutoLogin() async {
+    final prefs = await SharedPreferences.getInstance();
+    final String? savedUserId = prefs.getString(_kUserIdKey);
+
+    if (savedUserId == null) return false;
+
+    try {
+      final doc = await usersRef.doc(savedUserId).get();
+
+      if (!doc.exists) {
+        await prefs.remove(_kUserIdKey);
+        return false;
+      }
+
+      currentUser = UserModel.fromJson(doc.data() as Map<String, dynamic>);
+      notifyListeners();
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   Future<bool> register(String name, String email, String password) async {
@@ -24,35 +57,43 @@ class AuthProvider with ChangeNotifier {
     errorMessage = null;
     notifyListeners();
 
-    final existing = await usersCollection.where("email", isEqualTo: email).get();
+    try {
+      final String normalizedEmail = email.toLowerCase();
 
-    if (existing.docs.isNotEmpty) {
-      errorMessage = "Email already registered";
+      final existing = await usersRef
+          .where('email', isEqualTo: normalizedEmail)
+          .limit(1)
+          .get();
+
+      if (existing.docs.isNotEmpty) {
+        errorMessage = "An account with this email already exists";
+        isLoading = false;
+        notifyListeners();
+        return false;
+      }
+
+      final docRef = usersRef.doc();
+      final UserModel newUser = UserModel(
+        id: docRef.id,
+        name: name,
+        email: normalizedEmail,
+        passwordHash: hashPassword(password),
+        createdAt: DateTime.now(),
+      );
+
+      await docRef.set(newUser.toJson());
+      await _persistSession(newUser.id);
+
+      currentUser = newUser;
+      isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      errorMessage = "Registration failed. Please try again.";
       isLoading = false;
       notifyListeners();
       return false;
     }
-
-    final String id = DateTime.now().microsecondsSinceEpoch.toString();
-
-    final UserModel newUser = UserModel(
-      id: id,
-      name: name,
-      email: email,
-      passwordHash: hashPassword(password),
-      createdAt: DateTime.now(),
-    );
-
-    await usersCollection.doc(id).set(newUser.toJson());
-
-    currentUser = newUser;
-
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString("userId", id);
-
-    isLoading = false;
-    notifyListeners();
-    return true;
   }
 
   Future<bool> login(String email, String password) async {
@@ -60,52 +101,50 @@ class AuthProvider with ChangeNotifier {
     errorMessage = null;
     notifyListeners();
 
-    final hashedPassword = hashPassword(password);
+    try {
+      final String normalizedEmail = email.toLowerCase();
 
-    final result = await usersCollection
-        .where("email", isEqualTo: email)
-        .where("passwordHash", isEqualTo: hashedPassword)
-        .get();
+      final query = await usersRef
+          .where('email', isEqualTo: normalizedEmail)
+          .limit(1)
+          .get();
 
-    if (result.docs.isEmpty) {
-      errorMessage = "Invalid email or password";
+      if (query.docs.isEmpty) {
+        errorMessage = "No account found with this email";
+        isLoading = false;
+        notifyListeners();
+        return false;
+      }
+
+      final userDoc = query.docs.first;
+      final UserModel user =
+          UserModel.fromJson(userDoc.data() as Map<String, dynamic>);
+
+      if (user.passwordHash != hashPassword(password)) {
+        errorMessage = "Incorrect password";
+        isLoading = false;
+        notifyListeners();
+        return false;
+      }
+
+      await _persistSession(user.id);
+
+      currentUser = user;
+      isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      errorMessage = "Login failed. Please try again.";
       isLoading = false;
       notifyListeners();
       return false;
     }
-
-    final UserModel user =
-        UserModel.fromJson(result.docs.first.data() as Map<String, dynamic>);
-    currentUser = user;
-
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString("userId", user.id);
-
-    isLoading = false;
-    notifyListeners();
-    return true;
-  }
-
-  Future<void> tryAutoLogin() async {
-    final prefs = await SharedPreferences.getInstance();
-    final String? userId = prefs.getString("userId");
-
-    if (userId == null) {
-      return;
-    }
-
-    final doc = await usersCollection.doc(userId).get();
-
-    if (doc.exists) {
-      currentUser = UserModel.fromJson(doc.data() as Map<String, dynamic>);
-      notifyListeners();
-    }
   }
 
   Future<void> logout() async {
+    await _clearSession();
     currentUser = null;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove("userId");
+    errorMessage = null;
     notifyListeners();
   }
 }
