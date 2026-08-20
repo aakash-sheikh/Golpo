@@ -7,6 +7,7 @@ class MessageModel {
   final String message;
   final DateTime timestamp;
   final bool seen;
+  final String messageType;
 
   MessageModel({
     required this.id,
@@ -15,28 +16,41 @@ class MessageModel {
     required this.message,
     required this.timestamp,
     this.seen = false,
+    this.messageType = "text",
   });
 
-  factory MessageModel.fromJson(Map<String, dynamic> json) {
-    final timestampValue = json["timestamp"];
+  factory MessageModel.fromJson(
+    Map<String, dynamic> json,
+  ) {
+    final timestampValue =
+        json["timestamp"];
 
     DateTime timestamp;
 
     if (timestampValue is Timestamp) {
       timestamp = timestampValue.toDate();
     } else if (timestampValue is String) {
-      timestamp = DateTime.parse(timestampValue);
+      timestamp = DateTime.parse(
+        timestampValue,
+      );
     } else {
       timestamp = DateTime.now();
     }
 
     return MessageModel(
-      id: json["id"] as String,
-      senderId: json["senderId"] as String,
-      receiverId: json["receiverId"] as String,
-      message: json["message"] as String,
+      id: json["id"] as String? ?? "",
+      senderId:
+          json["senderId"] as String? ?? "",
+      receiverId:
+          json["receiverId"] as String? ?? "",
+      message:
+          json["message"] as String? ?? "",
       timestamp: timestamp,
-      seen: json["seen"] as bool? ?? false,
+      seen:
+          json["seen"] as bool? ?? false,
+      messageType:
+          json["messageType"] as String? ??
+              "text",
     );
   }
 
@@ -46,8 +60,10 @@ class MessageModel {
       "senderId": senderId,
       "receiverId": receiverId,
       "message": message,
-      "timestamp": Timestamp.fromDate(timestamp),
+      "timestamp":
+          Timestamp.fromDate(timestamp),
       "seen": seen,
+      "messageType": messageType,
     };
   }
 }
