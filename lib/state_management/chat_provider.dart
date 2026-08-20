@@ -52,4 +52,25 @@ class ChatProvider with ChangeNotifier {
       "lastMessageAt": Timestamp.fromDate(DateTime.now()),
     });
   }
+
+  // =========================
+  // TYPING STATUS
+  // =========================
+  Future<void> setTypingStatus(String chatRoomId, String userId, bool isTyping) async {
+    try {
+      await chatsCollection.doc(chatRoomId).update({
+        "typingUserId": isTyping ? userId : "",
+      });
+    } catch (e) {
+      debugPrint("SET TYPING STATUS ERROR: $e");
+    }
+  }
+
+  Stream<String> getTypingStatus(String chatRoomId) {
+    return chatsCollection.doc(chatRoomId).snapshots().map((doc) {
+      if (!doc.exists) return "";
+      final data = doc.data() as Map<String, dynamic>;
+      return data["typingUserId"] as String? ?? "";
+    });
+  }
 }

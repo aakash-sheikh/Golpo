@@ -1,9 +1,12 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class MessageModel {
   final String id;
   final String senderId;
   final String receiverId;
   final String message;
   final DateTime timestamp;
+  final bool seen;
 
   MessageModel({
     required this.id,
@@ -11,23 +14,40 @@ class MessageModel {
     required this.receiverId,
     required this.message,
     required this.timestamp,
+    this.seen = false,
   });
 
   factory MessageModel.fromJson(Map<String, dynamic> json) {
+    final timestampValue = json["timestamp"];
+
+    DateTime timestamp;
+
+    if (timestampValue is Timestamp) {
+      timestamp = timestampValue.toDate();
+    } else if (timestampValue is String) {
+      timestamp = DateTime.parse(timestampValue);
+    } else {
+      timestamp = DateTime.now();
+    }
+
     return MessageModel(
-      id: json["id"],
-      senderId: json["senderId"],
-      receiverId: json["receiverId"],
-      message: json["message"],
-      timestamp: DateTime.parse(json["timestamp"]),
+      id: json["id"] as String,
+      senderId: json["senderId"] as String,
+      receiverId: json["receiverId"] as String,
+      message: json["message"] as String,
+      timestamp: timestamp,
+      seen: json["seen"] as bool? ?? false,
     );
   }
 
-  Map<String, dynamic> toJson() => {
-    "id": id,
-    "senderId": senderId,
-    "receiverId": receiverId,
-    "message": message,
-    "timestamp": timestamp.toIso8601String(),
-  };
+  Map<String, dynamic> toJson() {
+    return {
+      "id": id,
+      "senderId": senderId,
+      "receiverId": receiverId,
+      "message": message,
+      "timestamp": Timestamp.fromDate(timestamp),
+      "seen": seen,
+    };
+  }
 }

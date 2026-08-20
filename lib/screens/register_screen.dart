@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:golpo/state_management/auth_provider.dart';
 import 'package:golpo/screens/login_screen.dart';
 import 'package:golpo/screens/home_shell.dart';
+import 'package:golpo/widgets/glossy_button.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -39,7 +40,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (context) => HomeShell()),
       );
-    }  else {
+    } else {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(authProvider.errorMessage ?? "Registration failed")),
@@ -61,27 +62,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFFF7A18),
-              Color(0xFFE0116F),
-              Color(0xFF7B2FF7),
-              Color(0xFF2196F3),
+              Color(0xFFFF8C6B),
+              Color(0xFFFF5677),
             ],
           ),
         ),
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 25.00),
+              padding: EdgeInsets.symmetric(horizontal: 30.00),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Image.asset(
                     'assets/images/golpo_logo.png',
-                    width: 110,
-                    height: 110,
+                    width: 160,
+                    height: 160,
                     fit: BoxFit.contain,
                   ),
 
@@ -91,86 +90,113 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     "Start your story",
                     style: TextStyle(
                       color: Colors.white70,
-                      fontSize: 16.00,
+                      fontSize: 15.00,
                     ),
                   ),
 
                   SizedBox(height: 40.00),
 
                   Container(
-                    padding: EdgeInsets.all(20.00),
+                    padding: EdgeInsets.symmetric(horizontal: 20.00),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Column(
-                      children: [
-                        TextField(
-                          controller: nameController,
-                          decoration: InputDecoration(
-                            labelText: "Name",
-                            prefixIcon: Icon(Icons.person),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-
-                        SizedBox(height: 15.00),
-
-                        TextField(
-                          controller: emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: InputDecoration(
-                            labelText: "Email",
-                            prefixIcon: Icon(Icons.email),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-
-                        SizedBox(height: 15.00),
-
-                        TextField(
-                          controller: passwordController,
-                          obscureText: true,
-                          decoration: InputDecoration(
-                            labelText: "Password",
-                            prefixIcon: Icon(Icons.lock),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-
-                        SizedBox(height: 20.00),
-
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: authProvider.isLoading ? null : submitRegister,
-                            style: ElevatedButton.styleFrom(
-                              padding: EdgeInsets.symmetric(vertical: 15.00),
-                              backgroundColor: Color(0xFF7B2FF7),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: authProvider.isLoading
-                                ? CircularProgressIndicator(color: Colors.white)
-                                : Text(
-                                    "Register",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 16.00,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                          ),
+                      borderRadius: BorderRadius.circular(30),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.08),
+                          blurRadius: 10,
+                          offset: Offset(0, 4),
                         ),
                       ],
                     ),
+                    child: TextField(
+                      controller: nameController,
+                      decoration: InputDecoration(
+                        hintText: "Name",
+                        border: InputBorder.none,
+                        prefixIcon: Padding(
+                          padding: EdgeInsets.all(6.00),
+                          child: CircleAvatar(
+                            backgroundColor: Color(0xFFFFEDE8),
+                            child: Icon(Icons.person, color: Color(0xFFFF5677)),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  SizedBox(height: 15.00),
+
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 20.00),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(30),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.08),
+                          blurRadius: 10,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: TextField(
+                      controller: emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: InputDecoration(
+                        hintText: "Email",
+                        border: InputBorder.none,
+                        prefixIcon: Padding(
+                          padding: EdgeInsets.all(6.00),
+                          child: CircleAvatar(
+                            backgroundColor: Color(0xFFFFEDE8),
+                            child: Icon(Icons.email, color: Color(0xFFFF5677)),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  SizedBox(height: 15.00),
+
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 20.00),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(30),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.08),
+                          blurRadius: 10,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: TextField(
+                      controller: passwordController,
+                      obscureText: true,
+                      decoration: InputDecoration(
+                        hintText: "Password",
+                        border: InputBorder.none,
+                        prefixIcon: Padding(
+                          padding: EdgeInsets.all(6.00),
+                          child: CircleAvatar(
+                            backgroundColor: Color(0xFFFFEDE8),
+                            child: Icon(Icons.lock, color: Color(0xFFFF5677)),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  SizedBox(height: 25.00),
+
+                  GlossyButton(
+                    label: "SIGN UP",
+                    isLoading: authProvider.isLoading,
+                    onPressed: submitRegister,
+                    gradientColors: [Color(0xFFFF8C6B), Color(0xFFFF5677)],
+                    shadowColor: Colors.black.withOpacity(0.25),
                   ),
 
                   SizedBox(height: 20.00),

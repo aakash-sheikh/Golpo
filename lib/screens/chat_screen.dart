@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:golpo/models/message_model.dart';
 import 'package:golpo/models/user_model.dart';
 import 'package:golpo/state_management/auth_provider.dart';
 import 'package:golpo/state_management/message_provider.dart';
+import 'package:golpo/state_management/chat_provider.dart';
 
 class ChatScreen extends StatefulWidget {
   final String chatRoomId;
@@ -23,9 +25,56 @@ class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController messageController = TextEditingController();
   final ScrollController scrollController = ScrollController();
 
+  bool _isCurrentlyTyping = false;
+  int _lastMessageCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final messageProvider = Provider.of<MessageProvider>(context, listen: false);
+
+    final String currentUserId = authProvider.currentUser!.id;
+
+    // Mark existing messages as seen when the screen opens
+    messageProvider.markMessagesAsSeen(widget.chatRoomId, currentUserId);
+  }
+
+  @override
+  void dispose() {
+    final chatProvider = Provider.of<ChatProvider>(context, listen: false);
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
+    // Clear typing status when leaving the screen
+    chatProvider.setTypingStatus(
+      widget.chatRoomId,
+      authProvider.currentUser!.id,
+      false,
+    );
+
+    messageController.dispose();
+    scrollController.dispose();
+    super.dispose();
+  }
+
+  void onMessageChanged(String text) {
+    final chatProvider = Provider.of<ChatProvider>(context, listen: false);
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
+    final String currentUserId = authProvider.currentUser!.id;
+    final bool nowTyping = text.trim().isNotEmpty;
+
+    if (nowTyping != _isCurrentlyTyping) {
+      _isCurrentlyTyping = nowTyping;
+      chatProvider.setTypingStatus(widget.chatRoomId, currentUserId, nowTyping);
+    }
+  }
+
   void sendMessage() async {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final messageProvider = Provider.of<MessageProvider>(context, listen: false);
+    final chatProvider = Provider.of<ChatProvider>(context, listen: false);
 
     final String text = messageController.text.trim();
 
@@ -34,6 +83,9 @@ class _ChatScreenState extends State<ChatScreen> {
     final String currentUserId = authProvider.currentUser!.id;
 
     messageController.clear();
+
+    _isCurrentlyTyping = false;
+    await chatProvider.setTypingStatus(widget.chatRoomId, currentUserId, false);
 
     await messageProvider.sendMessage(
       chatRoomId: widget.chatRoomId,
@@ -55,16 +107,56 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final messageProvider = Provider.of<MessageProvider>(context, listen: false);
+    final chatProvider = Provider.of<ChatProvider>(context, listen: false);
 
     final String currentUserId = authProvider.currentUser!.id;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.otherUser.name,
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        title: StreamBuilder<DocumentSnapshot>(
+          stream: FirebaseFirestore.instance
+              .collection('users')
+              .doc(widget.otherUser.id)
+              .snapshots(),
+          builder: (context, userSnapshot) {
+            return StreamBuilder<String>(
+              stream: chatProvider.getTypingStatus(widget.chatRoomId),
+              builder: (context, typingSnapshot) {
+                final String typingUserId = typingSnapshot.data ?? "";
+                final bool otherUserTyping = typingUserId == widget.otherUser.id;
+
+                bool isOnline = false;
+
+                if (userSnapshot.hasData && userSnapshot.data!.exists) {
+                  final data = userSnapshot.data!.data() as Map<String, dynamic>;
+                  isOnline = data["isOnline"] as bool? ?? false;
+                }
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      widget.otherUser.name,
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      otherUserTyping
+                          ? "typing..."
+                          : (isOnline ? "Online" : "Offline"),
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12.00,
+                        fontStyle: otherUserTyping ? FontStyle.italic : FontStyle.normal,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
         ),
-        backgroundColor: Color(0xFF7B2FF7),
+        backgroundColor: Color(0xFFFF5677),
       ),
       body: Column(
         children: [
@@ -82,10 +174,15 @@ class _ChatScreenState extends State<ChatScreen> {
                   return Center(child: Text("Say hello to ${widget.otherUser.name}!"));
                 }
 
+                final bool isNewMessage = messages.length > _lastMessageCount;
+                _lastMessageCount = messages.length;
+
                 WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (scrollController.hasClients) {
+                  if (isNewMessage && scrollController.hasClients) {
                     scrollController.jumpTo(scrollController.position.maxScrollExtent);
                   }
+
+                  messageProvider.markMessagesAsSeen(widget.chatRoomId, currentUserId);
                 });
 
                 return ListView.builder(
@@ -107,17 +204,32 @@ class _ChatScreenState extends State<ChatScreen> {
                         decoration: BoxDecoration(
                           gradient: isMe
                               ? LinearGradient(
-                                  colors: [Color(0xFF7B2FF7), Color(0xFF2196F3)],
+                                  colors: [Color(0xFFFF8C6B), Color(0xFFFF5677)],
                                 )
                               : null,
                           color: isMe ? null : Colors.grey.shade200,
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: Text(
-                          message.message,
-                          style: TextStyle(
-                            color: isMe ? Colors.white : Colors.black87,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              message.message,
+                              style: TextStyle(
+                                color: isMe ? Colors.white : Colors.black87,
+                              ),
+                            ),
+
+                            if (isMe) ...[
+                              SizedBox(height: 4.00),
+                              Icon(
+                                message.seen ? Icons.done_all : Icons.done,
+                                size: 14.00,
+                                color: message.seen ? Colors.lightBlueAccent : Colors.white70,
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     );
@@ -128,12 +240,18 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
 
           Padding(
-            padding: EdgeInsets.all(10.00),
+            padding: EdgeInsets.fromLTRB(
+              10.00,
+              10.00,
+              10.00,
+              10.00 + MediaQuery.of(context).padding.bottom,
+              ),
             child: Row(
               children: [
                 Expanded(
                   child: TextField(
                     controller: messageController,
+                    onChanged: onMessageChanged,
                     decoration: InputDecoration(
                       hintText: "Type a message...",
                       filled: true,
@@ -150,7 +268,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 SizedBox(width: 8.00),
 
                 CircleAvatar(
-                  backgroundColor: Color(0xFF7B2FF7),
+                  backgroundColor: Color(0xFFFF5677),
                   child: IconButton(
                     icon: Icon(Icons.send, color: Colors.white),
                     onPressed: sendMessage,

@@ -4,9 +4,11 @@ import 'package:golpo/models/message_model.dart';
 import 'package:golpo/state_management/chat_provider.dart';
 
 class MessageProvider with ChangeNotifier {
-  ChatProvider chatProvider;
+  final ChatProvider chatProvider;
 
-  MessageProvider({required this.chatProvider});
+  MessageProvider({
+    required this.chatProvider,
+  });
 
   CollectionReference messagesCollection(String chatRoomId) {
     return FirebaseFirestore.instance
@@ -21,31 +23,100 @@ class MessageProvider with ChangeNotifier {
     required String receiverId,
     required String message,
   }) async {
-    final String id = DateTime.now().microsecondsSinceEpoch.toString();
+    final String id =
+        DateTime.now().microsecondsSinceEpoch.toString();
+
+    final DateTime now = DateTime.now();
 
     final MessageModel newMessage = MessageModel(
       id: id,
       senderId: senderId,
       receiverId: receiverId,
       message: message,
-      timestamp: DateTime.now(),
+      timestamp: now,
     );
 
-    await messagesCollection(chatRoomId).doc(id).set(newMessage.toJson());
+    final FirebaseFirestore firestore =
+        FirebaseFirestore.instance;
 
-    await chatProvider.updateLastMessage(chatRoomId, message);
+    final DocumentReference chatRoomRef =
+        firestore.collection('chats').doc(chatRoomId);
+
+    final DocumentReference messageRef =
+        chatRoomRef.collection('messages').doc(id);
+
+    final WriteBatch batch = firestore.batch();
+
+    // Save the message
+    batch.set(
+      messageRef,
+      newMessage.toJson(),
+    );
+
+    // Update chat preview
+    batch.update(
+      chatRoomRef,
+      {
+        "lastMessage": message,
+        "lastMessageAt": Timestamp.fromDate(now),
+      },
+    );
+
+    // Save both changes together
+    await batch.commit();
 
     notifyListeners();
   }
 
   Stream<List<MessageModel>> getMessages(String chatRoomId) {
     return messagesCollection(chatRoomId)
-        .orderBy("timestamp", descending: false)
+        .orderBy(
+          "timestamp",
+          descending: false,
+        )
         .snapshots()
         .map((snapshot) {
-      return snapshot.docs
-          .map((doc) => MessageModel.fromJson(doc.data() as Map<String, dynamic>))
+      final List<MessageModel> messages = snapshot.docs
+          .map(
+            (doc) => MessageModel.fromJson(
+              doc.data() as Map<String, dynamic>,
+            ),
+          )
           .toList();
+
+      // Always keep messages:
+      // oldest → newest
+      messages.sort(
+        (a, b) => a.timestamp.compareTo(b.timestamp),
+      );
+
+      return messages;
     });
+  }
+
+  // =========================
+  // MARK MESSAGES AS SEEN
+  // =========================
+  Future<void> markMessagesAsSeen(String chatRoomId, String currentUserId) async {
+    try {
+      final snapshot = await messagesCollection(chatRoomId)
+          .where("receiverId", isEqualTo: currentUserId)
+          .where("seen", isEqualTo: false)
+          .get();
+
+      if (snapshot.docs.isEmpty) {
+        return;
+      }
+
+      final WriteBatch batch = FirebaseFirestore.instance.batch();
+
+      for (var doc in snapshot.docs) {
+        batch.update(doc.reference, {"seen": true});
+      }
+
+      await batch.commit();
+    } catch (e) {
+      debugPrint("MARK MESSAGES AS SEEN ERROR: $e");
+    }
   }
 }

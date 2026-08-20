@@ -113,7 +113,7 @@ class _UsersTabState extends State<UsersTab> {
 
                   return ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: Color(0xFF7B2FF7),
+                      backgroundColor: Color(0xFFFF5677),
                       child: Text(
                         user.name.isNotEmpty ? user.name[0].toUpperCase() : "?",
                         style: TextStyle(color: Colors.white),

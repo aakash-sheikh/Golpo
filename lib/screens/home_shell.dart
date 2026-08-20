@@ -35,7 +35,7 @@ class _HomeShellState extends State<HomeShell> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFF7B2FF7),
+        backgroundColor: const Color.fromARGB(255, 253, 86, 119),
         elevation: 0,
 
         leading: Padding(
@@ -73,11 +73,72 @@ class _HomeShellState extends State<HomeShell> {
         ],
       ),
 
-      body: tabs[currentIndex],
+      body: Stack(
+        children: [
+          // Soft gradient base
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xFFF3E9FF),
+                  Color(0xFFFDF2F8),
+                  Color(0xFFFFF7ED),
+                ],
+              ),
+            ),
+          ),
+
+          // Decorative blurred blob - top right
+          Positioned(
+            top: -60,
+            right: -60,
+            child: Container(
+              width: 200,
+              height: 200,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    Color(0xFFFF5677).withValues(alpha: 0.15),
+                    Color(0xFFFF5677).withValues(alpha: 0.0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Decorative blurred blob - bottom left
+          Positioned(
+            bottom: -80,
+            left: -80,
+            child: Container(
+              width: 240,
+              height: 240,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    Color(0xFFFF8C6B).withValues(alpha: 0.12),
+                    Color(0xFFFF8C6B).withValues(alpha: 0.0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Actual tab content on top
+          SafeArea(
+            child: tabs[currentIndex],
+          ),
+        ],
+      ),
 
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: currentIndex,
-        selectedItemColor: const Color(0xFF7B2FF7),
+        selectedItemColor: const Color(0xFFFF5677),
+        backgroundColor: Colors.white,
 
         onTap: (index) {
           setState(() {
