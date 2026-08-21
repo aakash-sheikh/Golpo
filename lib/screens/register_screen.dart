@@ -23,9 +23,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (nameController.text.trim().isEmpty ||
         emailController.text.trim().isEmpty ||
         passwordController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Please fill all fields")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Please fill all fields")));
       return;
     }
 
@@ -37,21 +37,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     if (success) {
       if (!context.mounted) return;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => HomeShell()),
-      );
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: (context) => HomeShell()));
     } else {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(authProvider.errorMessage ?? "Registration failed")),
+        SnackBar(
+          content: Text(authProvider.errorMessage ?? "Registration failed"),
+        ),
       );
     }
   }
 
   void navigateToLogin() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (context) => LoginScreen()),
-    );
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute(builder: (context) => LoginScreen()));
   }
 
   @override
@@ -64,10 +66,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFFF8C6B),
-              Color(0xFFFF5677),
-            ],
+            colors: [Color(0xFFFF8C6B), Color(0xFFFF5677)],
           ),
         ),
         child: SafeArea(
@@ -87,10 +86,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   SizedBox(height: 5.00),
 
                   Text(
-                    "Start your story",
+                    "Start your story with GOLPO",
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: Colors.white,
                       fontSize: 15.00,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
 
@@ -103,7 +103,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       borderRadius: BorderRadius.circular(30),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.08),
+                          color: Colors.black.withValues(alpha: 0.08),
                           blurRadius: 10,
                           offset: Offset(0, 4),
                         ),
@@ -134,7 +134,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       borderRadius: BorderRadius.circular(30),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.08),
+                          color: Colors.black.withValues(alpha: 0.08),
                           blurRadius: 10,
                           offset: Offset(0, 4),
                         ),
@@ -166,7 +166,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       borderRadius: BorderRadius.circular(30),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.08),
+                          color: Colors.black.withValues(alpha: 0.08),
                           blurRadius: 10,
                           offset: Offset(0, 4),
                         ),
@@ -196,7 +196,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     isLoading: authProvider.isLoading,
                     onPressed: submitRegister,
                     gradientColors: [Color(0xFFFF8C6B), Color(0xFFFF5677)],
-                    shadowColor: Colors.black.withOpacity(0.25),
+                    shadowColor: Colors.black.withValues(alpha: 0.25),
                   ),
 
                   SizedBox(height: 20.00),
