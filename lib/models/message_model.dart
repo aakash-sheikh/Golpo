@@ -9,6 +9,9 @@ class MessageModel {
   final bool seen;
   final String messageType;
 
+  // userId -> reaction emoji
+  final Map<String, String> reactions;
+
   MessageModel({
     required this.id,
     required this.senderId,
@@ -17,6 +20,7 @@ class MessageModel {
     required this.timestamp,
     this.seen = false,
     this.messageType = "text",
+    this.reactions = const {},
   });
 
   factory MessageModel.fromJson(
@@ -37,6 +41,27 @@ class MessageModel {
       timestamp = DateTime.now();
     }
 
+    // ==========================================================
+    // REACTIONS
+    // ==========================================================
+
+    final Map<String, String> reactions = {};
+
+    final dynamic reactionData =
+        json["reactions"];
+
+    if (reactionData is Map) {
+      reactionData.forEach(
+        (key, value) {
+          if (key != null &&
+              value != null) {
+            reactions[key.toString()] =
+                value.toString();
+          }
+        },
+      );
+    }
+
     return MessageModel(
       id: json["id"] as String? ?? "",
       senderId:
@@ -51,6 +76,7 @@ class MessageModel {
       messageType:
           json["messageType"] as String? ??
               "text",
+      reactions: reactions,
     );
   }
 
@@ -64,6 +90,7 @@ class MessageModel {
           Timestamp.fromDate(timestamp),
       "seen": seen,
       "messageType": messageType,
+      "reactions": reactions,
     };
   }
 }

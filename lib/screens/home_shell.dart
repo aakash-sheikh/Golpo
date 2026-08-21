@@ -5,6 +5,7 @@ import 'package:golpo/screens/users_tab.dart';
 import 'package:golpo/screens/chats_tab.dart';
 import 'package:golpo/screens/profile_tab.dart';
 import 'package:golpo/state_management/auth_provider.dart';
+import 'package:golpo/widgets/glass_card.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -22,37 +23,25 @@ class _HomeShellState extends State<HomeShell> {
     final user = authProvider.currentUser;
 
     final List<Widget> tabs = [
-      const UsersTab(),
-      const ChatsTab(),
-      const ProfileTab(),
-    ];
-
-    final List<String> titles = [
-      "Users",
-      "Chats",
-      "Profile",
+      UsersTab(),
+      ChatsTab(),
+      ProfileTab(),
     ];
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
+      backgroundColor: const Color(0xFF160B2E),
+
       appBar: AppBar(
-        backgroundColor: const Color.fromARGB(255, 253, 86, 119),
+        backgroundColor: Colors.transparent,
         elevation: 0,
 
+        leadingWidth: 70,
         leading: Padding(
-          padding: const EdgeInsets.all(8.0),
+          padding: const EdgeInsets.all(6.0),
           child: Image.asset(
             'assets/images/golpo_logo.png',
             fit: BoxFit.contain,
-          ),
-        ),
-
-        title: Text(
-          titles[currentIndex] == "Users"
-              ? "GOLPO"
-              : titles[currentIndex],
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
           ),
         ),
 
@@ -75,33 +64,33 @@ class _HomeShellState extends State<HomeShell> {
 
       body: Stack(
         children: [
-          // Soft gradient base
+          // Deep purple base gradient
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Color(0xFFF3E9FF),
-                  Color(0xFFFDF2F8),
-                  Color(0xFFFFF7ED),
+                  Color(0xFF160B2E),
+                  Color(0xFF2A1049),
+                  Color(0xFF3B1454),
                 ],
               ),
             ),
           ),
 
-          // Decorative blurred blob - top right
+          // Glow - top right
           Positioned(
-            top: -60,
+            top: -80,
             right: -60,
             child: Container(
-              width: 200,
-              height: 200,
+              width: 260,
+              height: 260,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    Color(0xFFFF5677).withValues(alpha: 0.15),
+                    Color(0xFFFF5677).withValues(alpha: 0.35),
                     Color(0xFFFF5677).withValues(alpha: 0.0),
                   ],
                 ),
@@ -109,57 +98,72 @@ class _HomeShellState extends State<HomeShell> {
             ),
           ),
 
-          // Decorative blurred blob - bottom left
+          // Glow - bottom left
           Positioned(
-            bottom: -80,
+            bottom: -100,
             left: -80,
             child: Container(
-              width: 240,
-              height: 240,
+              width: 280,
+              height: 280,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    Color(0xFFFF8C6B).withValues(alpha: 0.12),
-                    Color(0xFFFF8C6B).withValues(alpha: 0.0),
+                    Color(0xFF7B2FF7).withValues(alpha: 0.30),
+                    Color(0xFF7B2FF7).withValues(alpha: 0.0),
                   ],
                 ),
               ),
             ),
           ),
 
-          // Actual tab content on top
+          // Actual tab content
           SafeArea(
             child: tabs[currentIndex],
           ),
         ],
       ),
 
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: currentIndex,
-        selectedItemColor: const Color(0xFFFF5677),
-        backgroundColor: Colors.white,
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        child: GlassCard(
+          borderRadius: BorderRadius.circular(28),
+          tintOpacity: 0.14,
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              canvasColor: Colors.transparent,
+            ),
+            child: BottomNavigationBar(
+              currentIndex: currentIndex,
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              type: BottomNavigationBarType.fixed,
+              selectedItemColor: const Color(0xFFFF8FA8),
+              unselectedItemColor: Colors.white54,
 
-        onTap: (index) {
-          setState(() {
-            currentIndex = index;
-          });
-        },
+              onTap: (index) {
+                setState(() {
+                  currentIndex = index;
+                });
+              },
 
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.people),
-            label: "Users",
+              items: const [
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.people),
+                  label: "Users",
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.chat_bubble),
+                  label: "Chats",
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.person),
+                  label: "Profile",
+                ),
+              ],
+            ),
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.chat_bubble),
-            label: "Chats",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: "Profile",
-          ),
-        ],
+        ),
       ),
     );
   }

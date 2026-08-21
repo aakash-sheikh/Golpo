@@ -5,6 +5,7 @@ import 'package:golpo/state_management/auth_provider.dart';
 import 'package:golpo/state_management/user_provider.dart';
 import 'package:golpo/state_management/chat_provider.dart';
 import 'package:golpo/screens/chat_screen.dart';
+import 'package:golpo/widgets/glass_card.dart';
 
 class UsersTab extends StatefulWidget {
   const UsersTab({super.key});
@@ -59,24 +60,28 @@ class _UsersTabState extends State<UsersTab> {
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.all(12.00),
-          child: TextField(
-            controller: searchController,
-            onChanged: (value) {
-              setState(() {
-                searchQuery = value;
-              });
-            },
-            decoration: InputDecoration(
-              hintText: "Search by name or email...",
-              prefixIcon: Icon(Icons.search),
-              filled: true,
-              fillColor: Colors.grey.shade100,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(25),
-                borderSide: BorderSide.none,
+          padding: const EdgeInsets.fromLTRB(16.00, 12.00, 16.00, 8.00),
+          child: GlassCard(
+            borderRadius: BorderRadius.circular(25),
+            tintOpacity: 0.14,
+            child: TextField(
+              controller: searchController,
+              style: const TextStyle(color: Colors.white),
+              onChanged: (value) {
+                setState(() {
+                  searchQuery = value;
+                });
+              },
+              decoration: InputDecoration(
+                hintText: "Search by name or email...",
+                hintStyle: const TextStyle(color: Colors.white54),
+                prefixIcon: const Icon(Icons.search, color: Colors.white54),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 20.00,
+                  vertical: 14.00,
+                ),
               ),
-              contentPadding: EdgeInsets.symmetric(horizontal: 20.00),
             ),
           ),
         ),
@@ -86,11 +91,18 @@ class _UsersTabState extends State<UsersTab> {
             stream: userProvider.getAllUsersExcept(currentUserId),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return Center(child: CircularProgressIndicator());
+                return const Center(
+                  child: CircularProgressIndicator(color: Colors.white70),
+                );
               }
 
               if (snapshot.hasError) {
-                return Center(child: Text("Error: ${snapshot.error}"));
+                return Center(
+                  child: Text(
+                    "Error: ${snapshot.error}",
+                    style: const TextStyle(color: Colors.white70),
+                  ),
+                );
               }
 
               final List<UserModel> users = filterUsers(snapshot.data ?? []);
@@ -101,26 +113,19 @@ class _UsersTabState extends State<UsersTab> {
                     searchQuery.trim().isEmpty
                         ? "No other users registered yet"
                         : "No users match \"$searchQuery\"",
+                    style: const TextStyle(color: Colors.white54),
                   ),
                 );
               }
 
               return ListView.builder(
-                padding: EdgeInsets.symmetric(vertical: 10.00),
+                padding: const EdgeInsets.fromLTRB(16.00, 8.00, 16.00, 100.00),
                 itemCount: users.length,
                 itemBuilder: (context, index) {
                   final UserModel user = users[index];
 
-                  return ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: Color(0xFFFF5677),
-                      child: Text(
-                        user.name.isNotEmpty ? user.name[0].toUpperCase() : "?",
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    ),
-                    title: Text(user.name),
-                    subtitle: Text(user.email),
+                  return _UserGlassCard(
+                    user: user,
                     onTap: () => openChatWithUser(context, user),
                   );
                 },
@@ -129,6 +134,104 @@ class _UsersTabState extends State<UsersTab> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _UserGlassCard extends StatelessWidget {
+  final UserModel user;
+  final VoidCallback onTap;
+
+  const _UserGlassCard({
+    required this.user,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12.00),
+      child: GlassCard(
+        borderRadius: BorderRadius.circular(24),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(24),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14.00, vertical: 12.00),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 26.00,
+                    backgroundColor: const Color(0xFFFF5677),
+                    child: Text(
+                      user.name.isNotEmpty ? user.name[0].toUpperCase() : "?",
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20.00,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(width: 14.00),
+
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          user.name,
+                          style: const TextStyle(
+                            fontSize: 15.50,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 3.00),
+                        Text(
+                          user.email,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12.50,
+                            color: Colors.white60,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(width: 8.00),
+
+                  Container(
+                    padding: const EdgeInsets.all(8.00),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFFF8C6B), Color(0xFFFF5677)],
+                      ),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFFF5677).withOpacity(0.35),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.chat_bubble_outline,
+                      color: Colors.white,
+                      size: 16.00,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

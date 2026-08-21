@@ -1,147 +1,104 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import 'package:golpo/firebase_options.dart';
 
+// Providers
 import 'package:golpo/state_management/auth_provider.dart';
-import 'package:golpo/state_management/user_provider.dart';
 import 'package:golpo/state_management/chat_provider.dart';
 import 'package:golpo/state_management/message_provider.dart';
+import 'package:golpo/state_management/user_provider.dart';
 import 'package:golpo/state_management/settings_provider.dart';
-import 'package:golpo/state_management/room_provider.dart';
 
+// Screens
 import 'package:golpo/screens/auth_gate.dart';
-
-import 'package:golpo/services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
-  print("🔥 GOLPO DEBUG TEST");
 
-  debugPrint('====================================');
-  debugPrint('GOLPO STARTING...');
-  debugPrint('====================================');
+  // Initialize Firebase
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
-  try {
-    // 1. Initialize Firebase
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-
-    debugPrint('Firebase initialized successfully');
-
-    // 2. Initialize Firebase Cloud Messaging
-    await NotificationService.initialize();
-
-    debugPrint('Notification service initialized successfully');
-  } catch (e, stackTrace) {
-    debugPrint('====================================');
-    debugPrint('STARTUP ERROR');
-    debugPrint('$e');
-    debugPrint(stackTrace.toString());
-    debugPrint('====================================');
-  }
-
-  // 3. Start Flutter application
-  runApp(const MyApp());
+  runApp(const GolpoApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class GolpoApp extends StatelessWidget {
+  const GolpoApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        // Authentication
-        ChangeNotifierProvider(
-          create: (context) => AuthProvider(),
+        // ========================================================
+        // AUTH PROVIDER
+        // ========================================================
+
+        ChangeNotifierProvider<AuthProvider>(
+          create: (_) => AuthProvider(),
         ),
 
-        // Users
-        ChangeNotifierProvider(
-          create: (context) => UserProvider(),
+        // ========================================================
+        // CHAT PROVIDER
+        // ========================================================
+
+        ChangeNotifierProvider<ChatProvider>(
+          create: (_) => ChatProvider(),
         ),
 
-        // Chat rooms
-        ChangeNotifierProvider(
-          create: (context) => ChatProvider(),
+        // ========================================================
+        // USER PROVIDER
+        // ========================================================
+
+        ChangeNotifierProvider<UserProvider>(
+          create: (_) => UserProvider(),
         ),
 
-        // Messages
-        ChangeNotifierProxyProvider<ChatProvider, MessageProvider>(
+        // ========================================================
+        // MESSAGE PROVIDER
+        // ========================================================
+
+        ChangeNotifierProvider<MessageProvider>(
           create: (context) => MessageProvider(
             chatProvider: Provider.of<ChatProvider>(
               context,
               listen: false,
             ),
           ),
-          update: (
-            context,
-            chatProvider,
-            previousMessageProvider,
-          ) {
-            return MessageProvider(
-              chatProvider: chatProvider,
-            );
-          },
         ),
 
-        // Settings
-        ChangeNotifierProvider(
-          create: (context) => SettingsProvider()..loadSettings(),
-        ),
+        // ========================================================
+        // SETTINGS PROVIDER
+        // ========================================================
 
-        // Custom Rooms (bonus feature)
-        ChangeNotifierProvider(
-          create: (context) => RoomProvider(),
+        ChangeNotifierProvider<SettingsProvider>(
+          create: (_) => SettingsProvider()..loadSettings(),
         ),
       ],
 
-      child: const AppView(),
-    );
-  }
-}
+      // ==========================================================
+      // APP
+      // ==========================================================
 
-class AppView extends StatelessWidget {
-  const AppView({super.key});
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
 
-  @override
-  Widget build(BuildContext context) {
-    final settings = Provider.of<SettingsProvider>(context);
+        title: 'Golpo',
 
-    return MaterialApp(
-      title: 'GOLPO',
+        theme: ThemeData(
+          useMaterial3: true,
 
-      debugShowCheckedModeBanner: false,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFFFF5677),
+          ),
 
-      // LIGHT THEME
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepPurple,
-          brightness: Brightness.light,
+          scaffoldBackgroundColor: Colors.white,
         ),
-        useMaterial3: true,
+
+        home: const AuthGate(),
       ),
-
-      // DARK THEME
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepPurple,
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
-
-      // GLOBAL DARK MODE
-      themeMode: settings.darkModeEnabled
-          ? ThemeMode.dark
-          : ThemeMode.light,
-
-      // AUTH GATE
-      home: const AuthGate(),
     );
   }
 }

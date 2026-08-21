@@ -73,4 +73,17 @@ class ChatProvider with ChangeNotifier {
       return data["typingUserId"] as String? ?? "";
     });
   }
+
+  // =========================
+  // UNREAD COUNT
+  // =========================
+  Stream<int> getUnreadCount(String chatRoomId, String currentUserId) {
+    return chatsCollection
+        .doc(chatRoomId)
+        .collection('messages')
+        .where('senderId', isNotEqualTo: currentUserId)
+        .where('seen', isEqualTo: false)
+        .snapshots()
+        .map((snapshot) => snapshot.docs.length);
+  }
 }

@@ -49,6 +49,7 @@ class MessageProvider with ChangeNotifier {
       message: message,
       timestamp: now,
       messageType: messageType,
+      reactions: const {},
     );
 
     final FirebaseFirestore firestore =
@@ -67,13 +68,19 @@ class MessageProvider with ChangeNotifier {
     final WriteBatch batch =
         firestore.batch();
 
-    // Save message
+    // ------------------------------------------------------------
+    // SAVE MESSAGE
+    // ------------------------------------------------------------
+
     batch.set(
       messageRef,
       newMessage.toJson(),
     );
 
-    // Update chat preview
+    // ------------------------------------------------------------
+    // UPDATE CHAT PREVIEW
+    // ------------------------------------------------------------
+
     batch.update(
       chatRoomRef,
       {
@@ -123,6 +130,64 @@ class MessageProvider with ChangeNotifier {
 
       return messages;
     });
+  }
+
+  // ============================================================
+  // REACT TO MESSAGE
+  // ============================================================
+
+  Future<void> toggleReaction({
+    required String chatRoomId,
+    required String messageId,
+    required String userId,
+    required String emoji,
+  }) async {
+    try {
+      final DocumentReference messageRef =
+          messagesCollection(chatRoomId)
+              .doc(messageId);
+
+      final DocumentSnapshot snapshot =
+          await messageRef.get();
+
+      if (!snapshot.exists) {
+        return;
+      }
+
+      final Map<String, dynamic> data =
+          snapshot.data()
+                  as Map<String, dynamic>;
+
+      final Map<String, dynamic>
+          reactions =
+          Map<String, dynamic>.from(
+        data["reactions"] ?? {},
+      );
+
+      // ----------------------------------------------------------
+      // SAME REACTION = REMOVE
+      // ----------------------------------------------------------
+
+      if (reactions[userId] == emoji) {
+        reactions.remove(userId);
+      } else {
+        // --------------------------------------------------------
+        // NEW REACTION / CHANGE REACTION
+        // --------------------------------------------------------
+
+        reactions[userId] = emoji;
+      }
+
+      await messageRef.update({
+        "reactions": reactions,
+      });
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint(
+        "REACTION ERROR: $e",
+      );
+    }
   }
 
   // ============================================================
